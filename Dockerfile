@@ -17,8 +17,6 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 
 RUN mkdir -p /home/ubuntu/.pi/agent && chown -R ubuntu:ubuntu /home/ubuntu/.pi
 
-COPY --chown=ubuntu:ubuntu pi-agent/ /home/ubuntu/.pi/agent/
-
 RUN curl -fsSL https://pi.dev/install.sh | sh
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
