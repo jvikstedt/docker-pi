@@ -17,7 +17,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 
 RUN mkdir -p /home/ubuntu/.pi/agent && chown -R ubuntu:ubuntu /home/ubuntu/.pi
 
-RUN curl -fsSL https://pi.dev/install.sh | sh
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.12.0
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
