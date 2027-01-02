@@ -13,11 +13,15 @@ iptables -A OUTPUT -o lo -j ACCEPT
 # Allow access to specific LAN IP
 iptables -A OUTPUT -d "$ALLOWED_IP" -j ACCEPT
 
-# Allow DNS only to the resolver(s) Docker configured for this container
-while read -r ns; do
-  iptables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT
-  iptables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT
-done < <(awk '/^nameserver/ { print $2 }' /etc/resolv.conf)
+# DNS is deliberately not allowed: lookups get forwarded to the internet, so they
+# could carry data out. LLM_HOST must therefore be an IP address.
+
+# Opt-in: forward the published port to the service on the container's loopback
+# (needs the route_localnet sysctl set in run.sh), and allow only its replies out
+if [ -n "${EXPOSE_PORT:-}" ]; then
+  iptables -t nat -A PREROUTING ! -i lo -p tcp --dport "$EXPOSE_PORT" -j DNAT --to-destination "127.0.0.1:$EXPOSE_PORT"
+  iptables -A OUTPUT -p tcp --sport "$EXPOSE_PORT" -m conntrack --ctstate ESTABLISHED -j ACCEPT
+fi
 
 export HOME=/home/ubuntu
 AGENT_UID="$(id -u ubuntu)"
